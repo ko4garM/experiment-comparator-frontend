@@ -6,7 +6,9 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:watch": "vitest"
   },
   "repository": {
     "type": "git",
@@ -21,7 +23,8 @@
   },
   "homepage": "https://github.com/ko4garM/experiment-comparator-frontend#readme",
   "devDependencies": {
-    "vite": "8.4.3"
+    "vite": "8.4.3",
+    "vitest": "5.1.2"
   },
   "private": true
 }
