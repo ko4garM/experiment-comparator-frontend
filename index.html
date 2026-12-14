@@ -7,12 +7,267 @@
     <title>Сравнение результатов экспериментов</title>
 </head>
 <body>
-    <main id="app">
-        <h1>Сравнение результатов экспериментов</h1>
+    <main class="container">
 
-        <p>Интерфейс серверного приложения</p>
+        <header class="page-header">
+            <h1>Experiment Comparator</h1>
+            <p>Статистический анализ и сравнение результатов экспериментов</p>
+        </header>
 
-        <p id="status">Frontend запущен</p>
+        <!-- Server connection -->
+
+        <section class="card">
+            <h2>Подключение к серверу</h2>
+
+            <form id="connection-form">
+                <label for="server-url">Адрес сервера</label>
+
+                <div class="connection-row">
+                    <input
+                        id="server-url"
+                        type="text"
+                        placeholder="http://localhost:8080"
+                        required
+                    >
+
+                    <button type="submit">
+                        Подключить
+                    </button>
+                </div>
+            </form>
+
+            <p id="connection-status" class="message" role="status">
+                Укажите адрес сервера
+            </p>
+        </section>
+
+        <!-- Navigation -->
+
+        <nav class="tabs" aria-label="Режим работы">
+            <button
+                id="statistics-tab"
+                type="button"
+                class="tab active"
+                aria-pressed="true"
+            >
+                Статистический анализ
+            </button>
+
+            <button
+                id="comparison-tab"
+                type="button"
+                class="tab"
+                aria-pressed="false"
+            >
+                Сравнение экспериментов
+            </button>
+        </nav>
+
+        <!-- Statistics -->
+
+        <section id="statistics-section">
+
+            <div class="card">
+                <h2>Статистический анализ</h2>
+
+                <form id="statistics-form">
+                    <div class="form-group">
+                        <label for="statistics-name">
+                            Название эксперимента
+                        </label>
+
+                        <input
+                            id="statistics-name"
+                            type="text"
+                            placeholder="Эксперимент A"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="statistics-values">
+                            Измерения через запятую
+                        </label>
+
+                        <textarea
+                            id="statistics-values"
+                            rows="5"
+                            placeholder="10, 20, 30, 40, 50"
+                            required
+                        ></textarea>
+
+                        <small>
+                            Для дробных чисел используйте точку.
+                        </small>
+                    </div>
+
+                    <button type="submit" class="full-width">
+                        Рассчитать статистику
+                    </button>
+                </form>
+
+                <p id="statistics-message" class="message" role="status"></p>
+            </div>
+
+            <div id="statistics-result" class="card" hidden>
+                <h2>Результаты анализа</h2>
+
+                <h3 id="statistics-result-name"></h3>
+
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Показатель</th>
+                                <th>Значение</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="statistics-result-body"></tbody>
+                    </table>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- Comparison -->
+
+        <section id="comparison-section" hidden>
+
+            <div class="card">
+                <h2>Сравнение экспериментов</h2>
+
+                <form id="comparison-form">
+
+                    <div class="experiment-grid">
+
+                        <div class="experiment">
+                            <h3>Эксперимент A</h3>
+
+                            <div class="form-group">
+                                <label for="experiment-a-name">
+                                    Название
+                                </label>
+
+                                <input
+                                    id="experiment-a-name"
+                                    type="text"
+                                    placeholder="Алгоритм A"
+                                    required
+                                >
+                            </div>
+
+                            <div class="form-group">
+                                <label for="experiment-a-values">
+                                    Измерения через запятую
+                                </label>
+
+                                <textarea
+                                    id="experiment-a-values"
+                                    rows="5"
+                                    placeholder="100, 110, 120"
+                                    required
+                                ></textarea>
+                            </div>
+                        </div>
+
+                        <div class="experiment">
+                            <h3>Эксперимент B</h3>
+
+                            <div class="form-group">
+                                <label for="experiment-b-name">
+                                    Название
+                                </label>
+
+                                <input
+                                    id="experiment-b-name"
+                                    type="text"
+                                    placeholder="Алгоритм B"
+                                    required
+                                >
+                            </div>
+
+                            <div class="form-group">
+                                <label for="experiment-b-values">
+                                    Измерения через запятую
+                                </label>
+
+                                <textarea
+                                    id="experiment-b-values"
+                                    rows="5"
+                                    placeholder="80, 90, 100"
+                                    required
+                                ></textarea>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="form-group">
+                        <label for="criterion">
+                            Критерий сравнения
+                        </label>
+
+                        <select id="criterion">
+                            <option value="lower_is_better">
+                                Меньше — лучше
+                            </option>
+
+                            <option value="higher_is_better">
+                                Больше — лучше
+                            </option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="full-width">
+                        Сравнить эксперименты
+                    </button>
+
+                </form>
+
+                <p id="comparison-message" class="message" role="status"></p>
+            </div>
+
+            <div id="comparison-result" class="card" hidden>
+                <h2>Результаты сравнения</h2>
+
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Показатель</th>
+                                <th id="result-name-a">A</th>
+                                <th id="result-name-b">B</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="comparison-statistics-body"></tbody>
+                    </table>
+                </div>
+
+                <h3>Различия между экспериментами</h3>
+
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Показатель</th>
+                                <th>Значение</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="comparison-result-body"></tbody>
+                    </table>
+                </div>
+
+                <div class="winner">
+                    <span>Результат сравнения</span>
+                    <strong id="winner-result"></strong>
+                </div>
+            </div>
+
+        </section>
+
     </main>
 
     <script type="module" src="/src/main.js"></script>
