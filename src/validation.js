@@ -1,10 +1,7 @@
 const MAX_NAME_LENGTH = 100;
 const MAX_VALUES_COUNT = 10000;
 
-const VALID_CRITERIA = [
-    'lower_is_better',
-    'higher_is_better',
-];
+const VALID_CRITERIA = ['lower_is_better', 'higher_is_better'];
 
 export function normalizeServerUrl(value) {
     let address = value.trim();
@@ -29,13 +26,7 @@ export function normalizeServerUrl(value) {
         throw new Error('Допускаются только HTTP и HTTPS');
     }
 
-    if (
-        url.username ||
-        url.password ||
-        url.search ||
-        url.hash ||
-        url.pathname !== '/'
-    ) {
+    if (url.username || url.password || url.search || url.hash || url.pathname !== '/') {
         throw new Error('Укажите только адрес и порт сервера');
     }
 
@@ -45,13 +36,8 @@ export function normalizeServerUrl(value) {
 export function validateName(value) {
     const name = value.trim();
 
-    if (
-        name.length === 0 ||
-        Array.from(name).length > MAX_NAME_LENGTH
-    ) {
-        throw new Error(
-            'Название должно содержать от 1 до 100 символов',
-        );
+    if (name.length === 0 || Array.from(name).length > MAX_NAME_LENGTH) {
+        throw new Error('Название должно содержать от 1 до 100 символов');
     }
 
     return name;
@@ -65,29 +51,22 @@ export function parseValues(value) {
     const parts = value.split(',');
 
     if (parts.length > MAX_VALUES_COUNT) {
-        throw new Error(
-            'Допускается не более 10000 измерений',
-        );
+        throw new Error('Допускается не более 10000 измерений');
     }
 
     return parts.map((part) => {
         const trimmed = part.trim();
 
-        const numberPattern =
-            /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/;
+        const numberPattern = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/;
 
         if (!numberPattern.test(trimmed)) {
-            throw new Error(
-                `Некорректное измерение: "${trimmed}"`,
-            );
+            throw new Error(`Некорректное измерение: "${trimmed}"`);
         }
 
         const number = Number(trimmed);
 
         if (!Number.isFinite(number)) {
-            throw new Error(
-                'Измерения должны быть конечными числами',
-            );
+            throw new Error('Измерения должны быть конечными числами');
         }
 
         return number;

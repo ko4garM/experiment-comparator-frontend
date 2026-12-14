@@ -14,14 +14,12 @@ async function request(serverUrl, path, options = {}) {
         });
     } catch (error) {
         if (error.name === 'TimeoutError') {
-            throw new Error(
-                'Превышено время ожидания ответа сервера',
-            );
+            throw new Error('Превышено время ожидания ответа сервера', { cause: error });
         }
 
         throw new Error(
-            'Не удалось подключиться к серверу. ' +
-            'Проверьте адрес и состояние Docker-контейнера',
+            'Не удалось подключиться к серверу. ' + 'Проверьте адрес и состояние Docker-контейнера',
+            { cause: error },
         );
     }
 
@@ -34,9 +32,7 @@ async function request(serverUrl, path, options = {}) {
     }
 
     if (!response.ok) {
-        throw new Error(
-            data?.message || `Ошибка HTTP ${response.status}`,
-        );
+        throw new Error(data?.message || `Ошибка HTTP ${response.status}`);
     }
 
     return data;
@@ -64,12 +60,7 @@ export function calculateStatistics(serverUrl, experiment) {
     });
 }
 
-export function compareExperiments(
-    serverUrl,
-    experimentA,
-    experimentB,
-    criterion,
-) {
+export function compareExperiments(serverUrl, experimentA, experimentB, criterion) {
     return request(serverUrl, '/api/v1/compare', {
         method: 'POST',
 

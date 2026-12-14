@@ -53,32 +53,22 @@ describe('validateName', () => {
         expect(validateName(name)).toBe(name);
     });
 
-    it.each([
-        '',
-        '   ',
-        'a'.repeat(101),
-    ])('rejects an invalid name', (name) => {
+    it.each(['', '   ', 'a'.repeat(101)])('rejects an invalid name', (name) => {
         expect(() => validateName(name)).toThrow();
     });
 });
 
 describe('parseValues', () => {
     it('parses integer values', () => {
-        expect(parseValues('10, 20, 30')).toEqual([
-            10, 20, 30,
-        ]);
+        expect(parseValues('10, 20, 30')).toEqual([10, 20, 30]);
     });
 
     it('parses fractional values', () => {
-        expect(parseValues('1.5, 2.75, 3.25')).toEqual([
-            1.5, 2.75, 3.25,
-        ]);
+        expect(parseValues('1.5, 2.75, 3.25')).toEqual([1.5, 2.75, 3.25]);
     });
 
     it('parses negative values', () => {
-        expect(parseValues('-10, -20, -30')).toEqual([
-            -10, -20, -30,
-        ]);
+        expect(parseValues('-10, -20, -30')).toEqual([-10, -20, -30]);
     });
 
     it('parses zero values', () => {
@@ -90,15 +80,11 @@ describe('parseValues', () => {
     });
 
     it('ignores surrounding whitespace', () => {
-        expect(parseValues(' 10 , 20 , 30 ')).toEqual([
-            10, 20, 30,
-        ]);
+        expect(parseValues(' 10 , 20 , 30 ')).toEqual([10, 20, 30]);
     });
 
     it('supports scientific notation', () => {
-        expect(parseValues('1e3, 2e-2')).toEqual([
-            1000, 0.02,
-        ]);
+        expect(parseValues('1e3, 2e-2')).toEqual([1000, 0.02]);
     });
 
     it('accepts 10000 measurements', () => {
@@ -132,41 +118,31 @@ describe('parseValues', () => {
 
 describe('validateCriterion', () => {
     it('accepts lower_is_better', () => {
-        expect(validateCriterion('lower_is_better'))
-            .toBe('lower_is_better');
+        expect(validateCriterion('lower_is_better')).toBe('lower_is_better');
     });
 
     it('accepts higher_is_better', () => {
-        expect(validateCriterion('higher_is_better'))
-            .toBe('higher_is_better');
+        expect(validateCriterion('higher_is_better')).toBe('higher_is_better');
     });
 
-    it.each([
-        '',
-        'invalid',
-        'LOWER_IS_BETTER',
-    ])('rejects invalid criterion: %s', (criterion) => {
+    it.each(['', 'invalid', 'LOWER_IS_BETTER'])('rejects invalid criterion: %s', (criterion) => {
         expect(() => validateCriterion(criterion)).toThrow();
     });
 });
 
 describe('createExperiment', () => {
     it('creates a valid experiment object', () => {
-        expect(
-            createExperiment('  Experiment A  ', '10,20,30'),
-        ).toEqual({
+        expect(createExperiment('  Experiment A  ', '10,20,30')).toEqual({
             name: 'Experiment A',
             values: [10, 20, 30],
         });
     });
 
     it('rejects an invalid name', () => {
-        expect(() => createExperiment('', '10,20,30'))
-            .toThrow();
+        expect(() => createExperiment('', '10,20,30')).toThrow();
     });
 
     it('rejects invalid measurements', () => {
-        expect(() => createExperiment('Experiment A', 'abc'))
-            .toThrow();
+        expect(() => createExperiment('Experiment A', 'abc')).toThrow();
     });
 });

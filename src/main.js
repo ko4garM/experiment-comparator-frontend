@@ -1,20 +1,10 @@
 import './style.css';
 
-import {
-    checkHealth,
-    calculateStatistics,
-    compareExperiments,
-} from './api.js';
+import { checkHealth, calculateStatistics, compareExperiments } from './api.js';
 
-import {
-    createExperiment,
-    validateCriterion,
-} from './validation.js';
+import { createExperiment, validateCriterion } from './validation.js';
 
-import {
-    saveServerUrl,
-    loadServerUrl,
-} from './storage.js';
+import { saveServerUrl, loadServerUrl } from './storage.js';
 
 const STATISTICS_FIELDS = [
     ['count', 'Количество измерений'],
@@ -60,9 +50,7 @@ const comparisonMessage = document.getElementById('comparison-message');
 const statisticsResult = document.getElementById('statistics-result');
 const comparisonResult = document.getElementById('comparison-result');
 
-const submitButtons = document.querySelectorAll(
-    'button[type="submit"]',
-);
+const submitButtons = document.querySelectorAll('button[type="submit"]');
 
 // Common helpers
 
@@ -117,11 +105,7 @@ async function runAction(messageElement, loadingMessage, action) {
     try {
         await action();
     } catch (error) {
-        setMessage(
-            messageElement,
-            error.message || 'Произошла неизвестная ошибка',
-            'error',
-        );
+        setMessage(messageElement, error.message || 'Произошла неизвестная ошибка', 'error');
     } finally {
         setBusy(false);
     }
@@ -138,15 +122,9 @@ function switchTab(tab) {
     statisticsTab.classList.toggle('active', isStatistics);
     comparisonTab.classList.toggle('active', !isStatistics);
 
-    statisticsTab.setAttribute(
-        'aria-pressed',
-        String(isStatistics),
-    );
+    statisticsTab.setAttribute('aria-pressed', String(isStatistics));
 
-    comparisonTab.setAttribute(
-        'aria-pressed',
-        String(!isStatistics),
-    );
+    comparisonTab.setAttribute('aria-pressed', String(!isStatistics));
 }
 
 statisticsTab.addEventListener('click', () => {
@@ -166,49 +144,34 @@ function initializeConnection() {
         if (savedUrl) {
             serverUrlInput.value = savedUrl;
 
-            setMessage(
-                connectionStatus,
-                `Сохранённый адрес: ${savedUrl}. Проверьте подключение.`,
-            );
+            setMessage(connectionStatus, `Сохранённый адрес: ${savedUrl}. Проверьте подключение.`);
         }
     } catch {
-        setMessage(
-            connectionStatus,
-            'Не удалось прочитать сохранённый адрес сервера',
-            'error',
-        );
+        setMessage(connectionStatus, 'Не удалось прочитать сохранённый адрес сервера', 'error');
     }
 }
 
 connectionForm.addEventListener('submit', async (event) => {
     event.preventDefault();
 
-    await runAction(
-        connectionStatus,
-        'Проверка подключения...',
-        async () => {
-            const previousUrl = loadServerUrl();
-            const url = saveServerUrl(serverUrlInput.value);
+    await runAction(connectionStatus, 'Проверка подключения...', async () => {
+        const previousUrl = loadServerUrl();
+        const url = saveServerUrl(serverUrlInput.value);
 
-            serverUrlInput.value = url;
+        serverUrlInput.value = url;
 
-            if (previousUrl !== url) {
-                statisticsResult.hidden = true;
-                comparisonResult.hidden = true;
+        if (previousUrl !== url) {
+            statisticsResult.hidden = true;
+            comparisonResult.hidden = true;
 
-                setMessage(statisticsMessage, '');
-                setMessage(comparisonMessage, '');
-            }
+            setMessage(statisticsMessage, '');
+            setMessage(comparisonMessage, '');
+        }
 
-            await checkHealth(url);
+        await checkHealth(url);
 
-            setMessage(
-                connectionStatus,
-                `Сервер доступен: ${url}`,
-                'success',
-            );
-        },
-    );
+        setMessage(connectionStatus, `Сервер доступен: ${url}`, 'success');
+    });
 });
 
 // Table rendering
@@ -230,23 +193,16 @@ function appendTableRow(tableBody, values) {
 // Statistics rendering
 
 function renderStatistics(result) {
-    const nameElement = document.getElementById(
-        'statistics-result-name',
-    );
+    const nameElement = document.getElementById('statistics-result-name');
 
-    const tableBody = document.getElementById(
-        'statistics-result-body',
-    );
+    const tableBody = document.getElementById('statistics-result-body');
 
     nameElement.textContent = result.name;
 
     tableBody.replaceChildren();
 
     STATISTICS_FIELDS.forEach(([key, label]) => {
-        appendTableRow(tableBody, [
-            label,
-            formatNumber(result.statistics[key]),
-        ]);
+        appendTableRow(tableBody, [label, formatNumber(result.statistics[key])]);
     });
 
     statisticsResult.hidden = false;
@@ -259,31 +215,20 @@ statisticsForm.addEventListener('submit', async (event) => {
 
     statisticsResult.hidden = true;
 
-    await runAction(
-        statisticsMessage,
-        'Выполняется статистический анализ...',
-        async () => {
-            const serverUrl = getServerUrl();
+    await runAction(statisticsMessage, 'Выполняется статистический анализ...', async () => {
+        const serverUrl = getServerUrl();
 
-            const experiment = createExperiment(
-                getValue('statistics-name'),
-                getValue('statistics-values'),
-            );
+        const experiment = createExperiment(
+            getValue('statistics-name'),
+            getValue('statistics-values'),
+        );
 
-            const result = await calculateStatistics(
-                serverUrl,
-                experiment,
-            );
+        const result = await calculateStatistics(serverUrl, experiment);
 
-            renderStatistics(result);
+        renderStatistics(result);
 
-            setMessage(
-                statisticsMessage,
-                'Статистический анализ выполнен',
-                'success',
-            );
-        },
-    );
+        setMessage(statisticsMessage, 'Статистический анализ выполнен', 'success');
+    });
 });
 
 // Comparison rendering
@@ -293,15 +238,11 @@ function renderComparison(result) {
     const experimentB = result.experiment_b;
     const comparison = result.comparison;
 
-    document.getElementById('result-name-a').textContent =
-        experimentA.name;
+    document.getElementById('result-name-a').textContent = experimentA.name;
 
-    document.getElementById('result-name-b').textContent =
-        experimentB.name;
+    document.getElementById('result-name-b').textContent = experimentB.name;
 
-    const statisticsBody = document.getElementById(
-        'comparison-statistics-body',
-    );
+    const statisticsBody = document.getElementById('comparison-statistics-body');
 
     statisticsBody.replaceChildren();
 
@@ -313,9 +254,7 @@ function renderComparison(result) {
         ]);
     });
 
-    const comparisonBody = document.getElementById(
-        'comparison-result-body',
-    );
+    const comparisonBody = document.getElementById('comparison-result-body');
 
     comparisonBody.replaceChildren();
 
@@ -323,9 +262,7 @@ function renderComparison(result) {
         let value = formatNumber(comparison[key]);
 
         if (key === 'relative_change') {
-            value = comparison[key] === null
-                ? 'Не определено'
-                : `${value}%`;
+            value = comparison[key] === null ? 'Не определено' : `${value}%`;
         }
 
         appendTableRow(comparisonBody, [label, value]);
@@ -362,42 +299,27 @@ comparisonForm.addEventListener('submit', async (event) => {
 
     comparisonResult.hidden = true;
 
-    await runAction(
-        comparisonMessage,
-        'Выполняется сравнение экспериментов...',
-        async () => {
-            const serverUrl = getServerUrl();
+    await runAction(comparisonMessage, 'Выполняется сравнение экспериментов...', async () => {
+        const serverUrl = getServerUrl();
 
-            const experimentA = createExperiment(
-                getValue('experiment-a-name'),
-                getValue('experiment-a-values'),
-            );
+        const experimentA = createExperiment(
+            getValue('experiment-a-name'),
+            getValue('experiment-a-values'),
+        );
 
-            const experimentB = createExperiment(
-                getValue('experiment-b-name'),
-                getValue('experiment-b-values'),
-            );
+        const experimentB = createExperiment(
+            getValue('experiment-b-name'),
+            getValue('experiment-b-values'),
+        );
 
-            const criterion = validateCriterion(
-                getValue('criterion'),
-            );
+        const criterion = validateCriterion(getValue('criterion'));
 
-            const result = await compareExperiments(
-                serverUrl,
-                experimentA,
-                experimentB,
-                criterion,
-            );
+        const result = await compareExperiments(serverUrl, experimentA, experimentB, criterion);
 
-            renderComparison(result);
+        renderComparison(result);
 
-            setMessage(
-                comparisonMessage,
-                'Сравнение экспериментов выполнено',
-                'success',
-            );
-        },
-    );
+        setMessage(comparisonMessage, 'Сравнение экспериментов выполнено', 'success');
+    });
 });
 
 // Initialization

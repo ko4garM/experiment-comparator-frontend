@@ -1,17 +1,6 @@
-import {
-    describe,
-    it,
-    expect,
-    beforeEach,
-    afterEach,
-    vi,
-} from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 
-import {
-    checkHealth,
-    calculateStatistics,
-    compareExperiments,
-} from '../src/api.js';
+import { checkHealth, calculateStatistics, compareExperiments } from '../src/api.js';
 
 const SERVER_URL = 'http://localhost:8080';
 
@@ -107,17 +96,13 @@ describe('checkHealth', () => {
 
         await checkHealth('localhost:8080');
 
-        expect(fetch).toHaveBeenCalledWith(
-            `${SERVER_URL}/health`,
-            expect.any(Object),
-        );
+        expect(fetch).toHaveBeenCalledWith(`${SERVER_URL}/health`, expect.any(Object));
     });
 
     it('rejects an unexpected health status', async () => {
         mockResponse({ status: 'unknown' });
 
-        await expect(checkHealth(SERVER_URL))
-            .rejects.toThrow('Сервер вернул неизвестный статус');
+        await expect(checkHealth(SERVER_URL)).rejects.toThrow('Сервер вернул неизвестный статус');
     });
 });
 
@@ -125,10 +110,7 @@ describe('calculateStatistics', () => {
     it('returns server statistics', async () => {
         mockResponse(STATISTICS_RESPONSE);
 
-        const result = await calculateStatistics(
-            SERVER_URL,
-            EXPERIMENT_A,
-        );
+        const result = await calculateStatistics(SERVER_URL, EXPERIMENT_A);
 
         expect(result).toEqual(STATISTICS_RESPONSE);
     });
@@ -136,10 +118,7 @@ describe('calculateStatistics', () => {
     it('sends a POST request with JSON data', async () => {
         mockResponse(STATISTICS_RESPONSE);
 
-        await calculateStatistics(
-            SERVER_URL,
-            EXPERIMENT_A,
-        );
+        await calculateStatistics(SERVER_URL, EXPERIMENT_A);
 
         expect(fetch).toHaveBeenCalledWith(
             `${SERVER_URL}/api/v1/statistics`,
@@ -169,40 +148,34 @@ describe('compareExperiments', () => {
 
         expect(result).toEqual(COMPARISON_RESPONSE);
 
-        expect(result.comparison.winner)
-            .toBe('experiment_b');
+        expect(result.comparison.winner).toBe('experiment_b');
     });
 
-    it.each([
-        'lower_is_better',
-        'higher_is_better',
-    ])('sends comparison criterion: %s', async (criterion) => {
-        mockResponse(COMPARISON_RESPONSE);
+    it.each(['lower_is_better', 'higher_is_better'])(
+        'sends comparison criterion: %s',
+        async (criterion) => {
+            mockResponse(COMPARISON_RESPONSE);
 
-        await compareExperiments(
-            SERVER_URL,
-            EXPERIMENT_A,
-            EXPERIMENT_B,
-            criterion,
-        );
+            await compareExperiments(SERVER_URL, EXPERIMENT_A, EXPERIMENT_B, criterion);
 
-        expect(fetch).toHaveBeenCalledWith(
-            `${SERVER_URL}/api/v1/compare`,
-            expect.objectContaining({
-                method: 'POST',
+            expect(fetch).toHaveBeenCalledWith(
+                `${SERVER_URL}/api/v1/compare`,
+                expect.objectContaining({
+                    method: 'POST',
 
-                headers: {
-                    'Content-Type': 'application/json',
-                },
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
 
-                body: JSON.stringify({
-                    experiment_a: EXPERIMENT_A,
-                    experiment_b: EXPERIMENT_B,
-                    criterion,
+                    body: JSON.stringify({
+                        experiment_a: EXPERIMENT_A,
+                        experiment_b: EXPERIMENT_B,
+                        criterion,
+                    }),
                 }),
-            }),
-        );
-    });
+            );
+        },
+    );
 
     it('preserves a null relative change', async () => {
         const response = {
@@ -232,12 +205,9 @@ describe('compareExperiments', () => {
 
 describe('API error handling', () => {
     it('handles an unavailable server', async () => {
-        fetch.mockRejectedValue(
-            new TypeError('Failed to fetch'),
-        );
+        fetch.mockRejectedValue(new TypeError('Failed to fetch'));
 
-        await expect(checkHealth(SERVER_URL))
-            .rejects.toThrow('Не удалось подключиться к серверу');
+        await expect(checkHealth(SERVER_URL)).rejects.toThrow('Не удалось подключиться к серверу');
     });
 
     it('handles a request timeout', async () => {
@@ -247,29 +217,29 @@ describe('API error handling', () => {
 
         fetch.mockRejectedValue(error);
 
-        await expect(checkHealth(SERVER_URL))
-            .rejects.toThrow('Превышено время ожидания ответа сервера');
+        await expect(checkHealth(SERVER_URL)).rejects.toThrow(
+            'Превышено время ожидания ответа сервера',
+        );
     });
 
-    it.each([400, 413, 422, 500])(
-        'handles HTTP error %i',
-        async (status) => {
-            mockResponse({
+    it.each([400, 413, 422, 500])('handles HTTP error %i', async (status) => {
+        mockResponse(
+            {
                 error: 'test_error',
                 message: 'Test server error',
-            }, status);
+            },
+            status,
+        );
 
-            await expect(
-                calculateStatistics(SERVER_URL, EXPERIMENT_A),
-            ).rejects.toThrow('Test server error');
-        },
-    );
+        await expect(calculateStatistics(SERVER_URL, EXPERIMENT_A)).rejects.toThrow(
+            'Test server error',
+        );
+    });
 
     it('handles HTTP errors without a message', async () => {
         mockResponse({}, 500);
 
-        await expect(checkHealth(SERVER_URL))
-            .rejects.toThrow('Ошибка HTTP 500');
+        await expect(checkHealth(SERVER_URL)).rejects.toThrow('Ошибка HTTP 500');
     });
 
     it('handles invalid JSON responses', async () => {
@@ -279,13 +249,11 @@ describe('API error handling', () => {
             }),
         );
 
-        await expect(checkHealth(SERVER_URL))
-            .rejects.toThrow('Сервер вернул некорректный ответ');
+        await expect(checkHealth(SERVER_URL)).rejects.toThrow('Сервер вернул некорректный ответ');
     });
 
     it('rejects an invalid server address before sending a request', async () => {
-        await expect(checkHealth(''))
-            .rejects.toThrow('Введите адрес сервера');
+        await expect(checkHealth('')).rejects.toThrow('Введите адрес сервера');
 
         expect(fetch).not.toHaveBeenCalled();
     });
